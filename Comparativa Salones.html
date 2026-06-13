@@ -1,0 +1,946 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Comparativa de Salones — ~100 Invitados</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0e17;
+    --surface: #1a1828;
+    --surface2: #221f35;
+    --gold: #c9a84c;
+    --gold-light: #e8c97a;
+    --cream: #f5f0e8;
+    --muted: #7a748a;
+    --good: #4ade80;
+    --warn: #fb923c;
+    --bad: #f87171;
+    --badge-ok: #1a3a2a;
+    --badge-ok-text: #4ade80;
+    --badge-warn: #3a2a10;
+    --badge-warn-text: #fb923c;
+    --badge-bad: #3a1a1a;
+    --badge-bad-text: #f87171;
+    --winner: #c9a84c22;
+    --winner-border: #c9a84c;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Ambient background */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background: radial-gradient(ellipse 60% 50% at 20% 20%, #2a1f4a33 0%, transparent 70%),
+                radial-gradient(ellipse 40% 60% at 80% 80%, #1a2a1a22 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrapper {
+    position: relative; z-index: 1;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 40px 24px 60px;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 48px;
+  }
+  .header-eyebrow {
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 12px;
+  }
+  .header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 4vw, 52px);
+    font-weight: 900;
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .header h1 span {
+    color: var(--gold);
+  }
+  .header p {
+    color: var(--muted);
+    font-size: 14px;
+    max-width: 600px;
+    margin: 0 auto;
+    line-height: 1.6;
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .legend-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+  }
+
+  /* Filter tabs */
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+    justify-content: center;
+  }
+  .filter-btn {
+    padding: 6px 16px;
+    border-radius: 100px;
+    border: 1px solid var(--surface2);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12px;
+    font-family: 'DM Sans', sans-serif;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.5px;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--gold);
+    color: var(--bg);
+    border-color: var(--gold);
+    font-weight: 600;
+  }
+
+  /* Cards grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  /* Venue card */
+  .card {
+    background: var(--surface);
+    border: 1px solid #2e2a42;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: transform 0.25s, box-shadow 0.25s;
+    position: relative;
+  }
+  .card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 20px 40px #00000050;
+  }
+  .card.winner {
+    border-color: var(--winner-border);
+    box-shadow: 0 0 0 1px var(--winner-border), 0 8px 32px #c9a84c1a;
+  }
+  .card.winner::before {
+    content: '★ MEJOR OPCIÓN';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    background: var(--gold);
+    color: var(--bg);
+    text-align: center;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 5px;
+    z-index: 2;
+  }
+  .card.no-min {
+    opacity: 0.55;
+  }
+  .card.no-min::after {
+    content: 'MÍNIMO > 100 pers.';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) rotate(-20deg);
+    background: #f8717199;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    padding: 6px 16px;
+    border: 2px solid #f87171;
+    border-radius: 4px;
+    pointer-events: none;
+    z-index: 10;
+    white-space: nowrap;
+  }
+
+  .card-head {
+    padding: 20px 18px 16px;
+    background: var(--surface2);
+    border-bottom: 1px solid #2e2a42;
+  }
+  .card.winner .card-head {
+    padding-top: 32px;
+  }
+  .venue-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--cream);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .venue-package {
+    font-size: 11px;
+    color: var(--gold);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+  }
+  .price-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .price-big {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 900;
+    color: var(--gold-light);
+    line-height: 1;
+  }
+  .price-unit {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .total-est {
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .total-est strong {
+    color: var(--cream);
+    font-weight: 600;
+  }
+  .min-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 3px 10px;
+    border-radius: 100px;
+    font-size: 11px;
+    font-weight: 500;
+  }
+  .min-ok { background: var(--badge-ok); color: var(--badge-ok-text); }
+  .min-bad { background: var(--badge-bad); color: var(--badge-bad-text); }
+
+  .card-body {
+    padding: 14px 18px 18px;
+  }
+
+  /* Section inside card */
+  .feat-section {
+    margin-bottom: 14px;
+  }
+  .feat-section-title {
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--muted);
+    margin-bottom: 8px;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #2e2a4244;
+  }
+  .feat-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .feat-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 12.5px;
+    line-height: 1.4;
+  }
+  .feat-icon {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+    border-radius: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 10px;
+    margin-top: 1px;
+  }
+  .fi-yes { background: var(--badge-ok); color: var(--badge-ok-text); }
+  .fi-no  { background: var(--badge-bad); color: var(--badge-bad-text); }
+  .fi-part { background: var(--badge-warn); color: var(--badge-warn-text); }
+  .feat-text { color: #c8c4d8; }
+  .feat-text em { color: var(--muted); font-style: normal; font-size: 11px; }
+
+  /* Score bar */
+  .score-bar {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid #2e2a4244;
+  }
+  .score-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .score-label strong {
+    color: var(--cream);
+  }
+  .score-track {
+    height: 6px;
+    background: #2e2a42;
+    border-radius: 100px;
+    overflow: hidden;
+  }
+  .score-fill {
+    height: 100%;
+    border-radius: 100px;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    transition: width 1s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* Sticky compare bar */
+  .compare-note {
+    background: var(--surface2);
+    border: 1px solid #2e2a42;
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 32px;
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.6;
+    text-align: center;
+  }
+  .compare-note strong { color: var(--cream); }
+  .compare-note .gold { color: var(--gold); font-weight: 600; }
+
+  @media (max-width: 640px) {
+    .grid { grid-template-columns: 1fr; }
+    .wrapper { padding: 24px 16px 48px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div class="header">
+    <div class="header-eyebrow">Tijuana / Playas de Tijuana — 2025-2026</div>
+    <h1>Comparativa de <span>Salones de Eventos</span></h1>
+    <p>Análisis para aproximadamente <strong>100 invitados</strong>. Las opciones con mínimo superior a 100 personas aparecen desactivadas.</p>
+  </div>
+
+  <div class="compare-note">
+    <strong>Nota de presupuesto:</strong> Para <strong>~100 personas</strong>, las opciones viables van de
+    <span class="gold">$1,650</span> (Jade Básico, solo venue) hasta <span class="gold">$5,500</span> (Alhambra Evento).
+    La <span class="gold">★ mejor relación calidad-precio</span> es <strong>Alhambra Básico</strong>:
+    banquete completo, decoración fina, descorche gratis y mínimo de solo 50 personas.
+  </div>
+
+  <div class="filters">
+    <button class="filter-btn active" onclick="filterCards('all', this)">Todos</button>
+    <button class="filter-btn" onclick="filterCards('viable', this)">Solo viables (100 pers.)</button>
+    <button class="filter-btn" onclick="filterCards('budget', this)">Económicos (&lt;$40/pers.)</button>
+    <button class="filter-btn" onclick="filterCards('full', this)">Todo incluido</button>
+  </div>
+
+  <div class="grid" id="grid">
+
+    <!-- EURORA JARDÍN -->
+    <div class="card winner" data-viable="true" data-budget="true" data-full="true">
+      <div class="card-head">
+        <div class="venue-name">Eurora Jardín</div>
+        <div class="venue-package">Paquete Eurora</div>
+        <div class="price-row">
+          <div class="price-big">$35</div>
+          <div class="price-unit">USD / persona</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>~$3,500</strong></div>
+        <div class="min-badge min-ok">Mín. 80 pers. ✓</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Lugar & Duración</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Jardín salón — 6 hrs</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Pista de vinilo</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Valet parking</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Banquete</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">2 tiempos — Ensalada/crema + Pechuga rellena</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Bebidas</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Barra nacional: cerveza roja/light, Sangría, Paloma, Vodka+piña/arándano</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Sodas, agua, hielo, mezcladores</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Decoración & Mesa</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Centros de mesa + mantelería 6 estilos</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Bajo plato variedad, servilleta satin, copa de vino</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Entretenimiento</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Sonido, DJ, pantallas e iluminación</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Personal</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Capitán + 1 mesero/30 pers. + Bartender + Encargado</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>92/100</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:92%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LUA VIP -->
+    <div class="card" data-viable="true" data-budget="true" data-full="true">
+      <div class="card-head">
+        <div class="venue-name">Lua Jardín de Eventos</div>
+        <div class="venue-package">Paquete Lua VIP</div>
+        <div class="price-row">
+          <div class="price-big">$35</div>
+          <div class="price-unit">USD / persona</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>~$3,500</strong></div>
+        <div class="min-badge min-ok">Sin mínimo indicado ✓</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Lugar & Duración</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Jardín salón — 6 hrs</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Pista incluida</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Valet parking</span></div>
+            <div class="feat-item"><span class="feat-icon fi-part">$</span><span class="feat-text">Hora extra: <em>$400 USD (salón+barra+personal+DJ)</em></span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Banquete</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">2 tiempos — Pechuga rellena + 2 guarniciones + mini bollo</span></div>
+            <div class="feat-item"><span class="feat-icon fi-part">○</span><span class="feat-text">O buffet italiano/mexicano</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Bebidas</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Barra libre nacional completa + sodas + agua de sabor</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Decoración & Mesa</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Manteles, servilleta amplia gama + bajo plato variedad</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Copas de vino + platos y cubiertos + arreglo floral</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Entretenimiento</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Sonido, DJ con iluminación</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Personal</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Capitán + 1 mesero/30 pers. + Bartender + Encargado</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>90/100</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:90%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CÚPULA DIAMANTE -->
+    <div class="card no-min" data-viable="false" data-budget="false" data-full="true">
+      <div class="card-head">
+        <div class="venue-name">La Cúpula del Rico</div>
+        <div class="venue-package">Paquete "Diamante" 2025</div>
+        <div class="price-row">
+          <div class="price-big">$65</div>
+          <div class="price-unit">USD / persona</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>N/A</strong></div>
+        <div class="min-badge min-bad">Mín. 150 pers. ✗</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Lugar & Duración</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Salón — 6 hrs servicio meseros</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Pista LED 16×20 pies + salita lounge</span></div>
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin valet parking</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Banquete & Extras</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Banquete 2 tiempos</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Pastel (modelo + relleno a elegir)</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Mesa de postres decorada / snack bar</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Bebidas</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Cerveza Tecate roja/light</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Barra libre licor nacional: Tequila, Brandy, Ron</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Barra refrescos Coca-Cola completa</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Entretenimiento</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Sonido + DJ profesional + pantalla gigante + proyector</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Limousine 16 pax — 3 hrs + Photobooth 2 hrs</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Iluminación profesional + luces de sonido</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Decoración & Mesa</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Arreglos florales naturales, mantelería, portaplatos dorados/plateados</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>N/A (mín. >100)</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JADE BÁSICO -->
+    <div class="card" data-viable="true" data-budget="true" data-full="false">
+      <div class="card-head">
+        <div class="venue-name">Jade Rooftop Salón</div>
+        <div class="venue-package">Paquete Básico</div>
+        <div class="price-row">
+          <div class="price-big">$16.50</div>
+          <div class="price-unit">USD / persona</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>~$1,650</strong></div>
+        <div class="min-badge min-ok">Mín. 100 pers. ✓</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Lugar & Espacio</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Rooftop salón — Playas de Tijuana</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Mesas mixtas + sillas jardín blancas</span></div>
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin pista de baile</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Banquete & Bebidas</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin banquete incluido</span></div>
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin barra de bebidas</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Decoración</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Mantelería blanca + caminos mesa colores básicos</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Entretenimiento</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin DJ ni sonido</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Personal</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Meseros y cañadero incluidos</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio <em>(solo venue)</em></span><strong>65/100</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:65%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JADE PLATA -->
+    <div class="card" data-viable="true" data-budget="true" data-full="false">
+      <div class="card-head">
+        <div class="venue-name">Jade Rooftop Salón</div>
+        <div class="venue-package">Paquete Plata</div>
+        <div class="price-row">
+          <div class="price-big">$25</div>
+          <div class="price-unit">USD / persona</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>~$2,500</strong></div>
+        <div class="min-badge min-ok">Sin mínimo estricto ✓</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Lugar & Espacio</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Rooftop salón — Playas de Tijuana</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Mesas redondas + sillas tipo jardín</span></div>
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin pista de baile</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Banquete & Bebidas</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin banquete incluido</span></div>
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin barra de bebidas</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Decoración</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Mantelería incluida</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Entretenimiento</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">DJ con sonido e iluminación</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Pantalla LED gigante</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Personal</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Meseros y cañadero incluidos</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio <em>(venue+DJ)</em></span><strong>70/100</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:70%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- JADE ORO -->
+    <div class="card no-min" data-viable="false" data-budget="false" data-full="true">
+      <div class="card-head">
+        <div class="venue-name">Jade Rooftop Salón</div>
+        <div class="venue-package">Paquete Oro</div>
+        <div class="price-row">
+          <div class="price-big">$65</div>
+          <div class="price-unit">USD / persona</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>N/A</strong></div>
+        <div class="min-badge min-bad">No especificado (muy alto) ✗</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Incluye todo</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Mesas premium + sillas Tiffany + mantelería elegir</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">DJ + iluminación + pantalla LED gigante + pista LED</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Variedad de platillos nacionales e internacionales</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Meseros, cañaderos y seguridad</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>N/A</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALHAMBRA BÁSICO -->
+    <div class="card" data-viable="true" data-budget="false" data-full="true">
+      <div class="card-head">
+        <div class="venue-name">Salón Alhambra</div>
+        <div class="venue-package">Paquete Básico (~$47.50)</div>
+        <div class="price-row">
+          <div class="price-big">~$47.50</div>
+          <div class="price-unit">USD / persona</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>~$4,750</strong></div>
+        <div class="min-badge min-ok">Mín. 50 Dom-Jue ✓</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Lugar & Duración</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Salón — 6 hrs</span></div>
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin pista propia (puede traerse)</span></div>
+            <div class="feat-item"><span class="feat-icon fi-part">$</span><span class="feat-text">Hora extra salón: <em>$250 USD</em></span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Banquete</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">2 tiempos — Ensalada Caesar + Pechuga marinada/finas hierbas</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Loza, cubiertos y cristalería</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Servicio de café</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Bebidas</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Barra libre sodas: agua mineral, agua quinada, hielos</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Descorche GRATIS (licor con marbete)</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Decoración & Mesa</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Mantelería color/diseño a elección + bajo plato cristal</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Servilleta Ivory + sillas Tiffany + mesa honor + mesa regalos</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Tarima para músicos</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Entretenimiento</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Sonido incluido</span></div>
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin DJ (puede traerse, costo proveedor externo)</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Personal</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">1 mesero/20 pers. + Cantinero + encargado</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>88/100</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:88%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ALHAMBRA EVENTO -->
+    <div class="card" data-viable="true" data-budget="false" data-full="true">
+      <div class="card-head">
+        <div class="venue-name">Salón Alhambra</div>
+        <div class="venue-package">Paquete Alhambra Evento</div>
+        <div class="price-row">
+          <div class="price-big">$55</div>
+          <div class="price-unit">USD / persona</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>~$5,500</strong></div>
+        <div class="min-badge min-ok">Mín. 100 Vi/Sáb ✓</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Lugar & Duración</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Salón — 6 hrs</span></div>
+            <div class="feat-item"><span class="feat-icon fi-part">$</span><span class="feat-text">Hora extra salón: <em>$250 USD</em></span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Banquete</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">3 tiempos — Caesar + Pechuga + Pastel (3 opciones)</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Menú trasnochado disponible ($35 MXN/u)</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Centros de mesa con flor natural</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Bebidas</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Barra libre sodas + descorche GRATIS</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Decoración & Mesa</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Mantelería color elegir + servilleta ivory + bajo plato cristal</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Sillas Tiffany + mesa honor + mesa regalos + tarima músicos</span></div>
+          </div>
+        </div>
+        <div class="feat-section">
+          <div class="feat-section-title">Personal</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">1 mesero/20 pers. + Cantinero + Sonido</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>82/100</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:82%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VALGE ALUS -->
+    <div class="card no-min" data-viable="false" data-budget="false" data-full="false">
+      <div class="card-head">
+        <div class="venue-name">Valge Jardín de Eventos</div>
+        <div class="venue-package">Paquete Alus 2026</div>
+        <div class="price-row">
+          <div class="price-big">$65</div>
+          <div class="price-unit">USD / persona (pollo, Vi/Sáb)</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>N/A</strong></div>
+        <div class="min-badge min-bad">Mín. 150 Vi / 200 Sáb ✗</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Incluye</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Jardín — 6 hrs + Suite festejada + Sillas Phoenix Cristalina</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">2 tiempos + barra libre de sodas + descorche</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">DJ + sonido + valet parking sin costo</span></div>
+            <div class="feat-item"><span class="feat-icon fi-no">✗</span><span class="feat-text">Sin barra libre de licor</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>N/A</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VALGE MUST -->
+    <div class="card no-min" data-viable="false" data-budget="false" data-full="true">
+      <div class="card-head">
+        <div class="venue-name">Valge Jardín de Eventos</div>
+        <div class="venue-package">Paquete Must 2026</div>
+        <div class="price-row">
+          <div class="price-big">$75</div>
+          <div class="price-unit">USD / persona (pollo, Vi/Sáb)</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>N/A</strong></div>
+        <div class="min-badge min-bad">Mín. 150 Vi / 200 Sáb ✗</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Incluye</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Jardín — 6 hrs + Suite + 3 periqueras</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">2 tiempos + Barra libre nacional (Tequila, Vodka, Ron, Cerveza, Brandy, vinos)</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">DJ + sonido + Lounge para jóvenes + valet</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">5 opciones mantelería + bajo plato cristal 4 opciones</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>N/A</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VALGE LUS -->
+    <div class="card no-min" data-viable="false" data-budget="false" data-full="true">
+      <div class="card-head">
+        <div class="venue-name">Valge Jardín de Eventos</div>
+        <div class="venue-package">Paquete Lus 2026</div>
+        <div class="price-row">
+          <div class="price-big">$95</div>
+          <div class="price-unit">USD / persona (pollo, Vi/Sáb)</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>N/A</strong></div>
+        <div class="min-badge min-bad">Mín. 150 Vi / 200 Sáb ✗</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Incluye</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Jardín — 6 hrs + Suite + 3 periqueras + 2 Salas Lounge</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">3 tiempos + Barra libre internacional (Whisky, Cognac, Mezcal + todos los nacionales)</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">DJ + sonido + valet + 10 opciones mantelería</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>N/A</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VALGE COMPLETE -->
+    <div class="card no-min" data-viable="false" data-budget="false" data-full="true">
+      <div class="card-head">
+        <div class="venue-name">Valge Jardín de Eventos</div>
+        <div class="venue-package">Paquete Complete 2026</div>
+        <div class="price-row">
+          <div class="price-big">$115</div>
+          <div class="price-unit">USD / persona (pollo, Vi/Sáb)</div>
+        </div>
+        <div class="total-est">Total estimado: <strong>N/A</strong></div>
+        <div class="min-badge min-bad">Mín. 150 Vi / 200 Sáb ✗</div>
+      </div>
+      <div class="card-body">
+        <div class="feat-section">
+          <div class="feat-section-title">Incluye</div>
+          <div class="feat-list">
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Jardín — 6 hrs + Suite + 2 mesas imperiales + sillón festejada</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">3 tiempos + Pastel (40-50 inv.) + Barra int. y Mixología bienvenida</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">DJ + iluminación perimetral + Pinspots + 2 hostess</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">20 opciones mantelería lujo + menú impreso personalizado</span></div>
+            <div class="feat-item"><span class="feat-icon fi-yes">✓</span><span class="feat-text">Centros de mesa bajos + 2 Salas Lounge jóvenes</span></div>
+          </div>
+        </div>
+        <div class="score-bar">
+          <div class="score-label"><span>Calidad/Precio</span><strong>N/A</strong></div>
+          <div class="score-track"><div class="score-fill" style="width:0%"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end grid -->
+</div><!-- end wrapper -->
+
+<script>
+function filterCards(type, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cards = document.querySelectorAll('.card');
+  cards.forEach(card => {
+    let show = true;
+    if (type === 'viable') show = card.dataset.viable === 'true';
+    else if (type === 'budget') show = card.dataset.budget === 'true';
+    else if (type === 'full') show = card.dataset.full === 'true';
+    card.style.display = show ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
